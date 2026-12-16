@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Adda: Talk to the world</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Adda is an open text chat for everyone: join groups for cities, colleges and workplaces, meet people nearby, confess anonymously and vote in daily polls.">
+<style>
+:root{--bg:#f4f2fb;--sf:#fff;--tx:#1c1b18;--mu:#6d6a62;--ac:#6c4cf1;--ac2:#efeafe;--bd:#e2dfd6;--g:linear-gradient(135deg,#6c4cf1,#e0508a)}
+@media(prefers-color-scheme:dark){:root{--bg:#14121c;--sf:#1d1a29;--tx:#ececea;--mu:#9a9a95;--ac:#a99bff;--ac2:#2a2447;--bd:#2f2b42}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{display:flex;height:100%;max-width:980px;margin:auto}
+aside{width:260px;border-right:1px solid var(--bd);padding:16px;overflow:auto}
+main{flex:1;display:flex;flex-direction:column;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;margin:0 0 6px}
+.lg{width:36px;height:36px;border-radius:11px;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:800}
+.sub{color:var(--mu);font-size:12px;margin-bottom:12px}
+.cat{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu);margin:14px 0 4px}
+.room{display:block;width:100%;text-align:left;background:none;border:0;color:var(--tx);padding:7px 9px;border-radius:10px;cursor:pointer;font:inherit}
+.room:hover,.room.on{background:var(--ac2);color:var(--ac)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles .room{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:14px 8px;text-align:center;font-weight:600}
+input,button,select,textarea{font:inherit}
+input[type=text],select,textarea{width:100%;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+textarea{min-height:70px;margin-bottom:8px}
+.btn{background:var(--g);color:#fff;border:0;border-radius:12px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn.rp{background:#c4452f}.btn.sec{background:var(--ac2);color:var(--ac)}
+header{padding:14px 18px;border-bottom:1px solid var(--bd);background:var(--sf)}
+header b{font-size:16px}header div{font-size:12px;color:var(--mu)}
+#mb{display:none;gap:6px;margin-top:6px}
+#msgs{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:78%;padding:9px 13px;border-radius:18px 18px 18px 4px;background:var(--sf);border:1px solid var(--bd);overflow-wrap:anywhere}
+.m.me{align-self:flex-end;border-radius:18px 18px 4px 18px;background:var(--g);color:#fff;border-color:transparent}
+.m small{display:block;font-size:11px;opacity:.7}
+.empty{color:var(--mu);text-align:center;margin:auto}
+form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--bd);background:var(--sf)}
+form input[type=text]{border-radius:999px;padding:11px 16px}form .btn{border-radius:999px}
+#note{font-size:12px;color:var(--mu);padding:0 16px 6px}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;z-index:6;background:rgba(0,0,0,.45)}
+#gate{background:var(--g);display:flex;z-index:5}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:20px;padding:22px;max-width:380px;width:100%;max-height:92%;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.card h2{margin:0 0 6px;font-size:28px}.card input[type=text]{margin-top:8px}
+.card label{display:flex;gap:8px;margin:10px 0;font-size:13px;color:var(--mu)}
+.card p{font-size:13px;color:var(--mu);margin:6px 0}
+.fl{font-size:12px;color:var(--mu);margin-top:10px;display:block}
+.row2{display:flex;gap:8px}.row2>div{flex:1}
+.pc{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 10px;background:var(--sf);border:1px solid var(--bd);border-radius:10px;margin-bottom:6px}
+.mini{background:var(--sf);border:1px solid var(--bd);color:var(--tx);border-radius:999px;padding:4px 10px;font-size:12px;cursor:pointer;margin:6px 6px 0 0}
+.mini.on{background:var(--ac2);color:var(--ac);border-color:var(--ac)}
+.opt{display:block;position:relative;width:100%;text-align:left;background:var(--sf);border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:10px;margin-bottom:6px;cursor:pointer;overflow:hidden}
+.opt i{position:absolute;left:0;top:0;bottom:0;background:var(--ac2)}.opt span{position:relative}
+h3{font-size:14px;margin:0 0 8px}a{color:var(--ac)}
+#pv{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:9;padding:16px}
+#pv img{max-width:100%;max-height:72%;border-radius:10px}#pvt{color:#fff;font-size:13px}
+#back{display:none;background:none;border:0;color:var(--ac);padding:0 8px 0 0;cursor:pointer}
+@media(max-width:640px){aside{width:100%;border:0}main{display:none}#app.chat aside{display:none}#app.chat main{display:flex}#back{display:inline-block}}
+</style>
+</head>
+<body>
+<div id="gate" class="ov"><div class="card">
+<h2>Adda</h2><div class="sub">Open text chat for everyone, everywhere. Join any group in one tap.</div>
+<input type="text" id="nick" maxlength="20" placeholder="Pick a nickname">
+<input type="text" id="city" maxlength="30" placeholder="Your city, e.g. Bangalore (optional)">
+<input type="text" id="col" maxlength="40" placeholder="Your college or workplace (optional)">
+<label><input type="checkbox" id="vis"> <span>Show me in People Nearby (approximate area only, never your exact location).</span></label>
+<label><input type="checkbox" id="age"> <span>I&rsquo;m 18 or older and agree to the <a href="#" class="tl">Terms &amp; Privacy</a>.</span></label>
+<button class="btn" id="go" style="width:100%">Enter</button><div id="gerr" class="sub" style="margin-top:8px"></div>
+</div></div>
+
+<div id="mm" class="ov"><div class="card"><h2>Find someone</h2><div class="sub">Answer a few quick questions. You get a random anonymous name.</div>
+<div class="row2"><div><span class="fl">I am</span><select id="mg"><option>Boy</option><option>Girl</option><option>Other</option></select></div><div><span class="fl">I want to chat with</span><select id="mw"><option>Anyone</option><option>Boy</option><option>Girl</option></select></div></div>
+<span class="fl">Match me with</span><select id="mo"><option value="any">Anyone</option><option value="same">Same vibe</option><option value="opp">Opposites</option></select>
+<div id="qs"></div>
+<div class="row2" style="margin-top:16px"><button class="btn" id="ms">Start searching</button><button class="btn sec" id="mc">Cancel</button></div></div></div>
+
+<div id="tm" class="ov"><div class="card"><h2>Terms &amp; Privacy</h2>
+<p><b>Use</b>: for people 18 and older. Be respectful. No harassment, hate, threats, sexual content, scams, spam or anything illegal.</p>
+<p><b>Your safety</b>: chats are with strangers. Never share your phone number, address, passwords or bank details. Use Report if someone breaks the rules.</p>
+<p><b>Groups</b>: groups named after companies, hospitals or colleges are open, unofficial communities, not affiliated with them.</p>
+<p><b>Photos</b>: only in private chats, 18+ only, and they open once. We cannot stop screenshots. Never send explicit or illegal images. Opened photos are deleted from our storage.</p>
+<p><b>Moderation</b>: we may remove content or users and block repeat offenders.</p>
+<p><b>Privacy</b>: we store your nickname, messages, match answers, gender settings, city, college, nearby visibility and approximate location (rounded to about 1 km, only if you opt in), anonymous confessions (without your name) and reports. Messages are not private from us and may be reviewed when reported. We do not sell your data.</p>
+<p><b>Disclaimer</b>: provided as is. We are not responsible for what users say or do. Not for emergencies or medical advice.</p>
+<p><b>Contact</b>: add your contact email here.</p>
+<button class="btn" id="tc" style="width:100%;margin-top:12px">Close</button></div></div>
+
+<div id="pv"><img id="pvimg" alt=""><div id="pvt"></div><button class="btn rp" id="pvr">Report</button></div>
+
+<div id="app">
+<aside>
+<h1 class="brand"><span class="lg">A</span>Adda</h1>
+<div class="sub">Groups are unofficial communities, not affiliated with any company or institution.</div>
+<button class="btn" id="fm" style="width:100%;margin-bottom:6px;padding:14px">🎲 Find someone to chat</button>
+<button class="btn sec" id="sm" style="width:100%;margin-bottom:6px">🎯 Surprise me (random group)</button>
+<div class="sub" id="tod"></div>
+<div class="cat">Explore</div><div class="tiles"><button class="room" id="e1">📍 People nearby</button><button class="room" id="e2">🤫 Confessions</button><button class="room" id="e3">📊 Daily poll</button><button class="room" id="e4">🔥 Trending</button></div>
+<div id="rooms"></div>
+<div style="display:flex;gap:6px;margin-top:12px"><input type="text" id="newr" maxlength="30" placeholder="Create a group…"><button class="btn" id="mk">+</button></div>
+<div class="sub" style="margin-top:14px"><a href="#" class="tl">Terms &amp; Privacy</a></div>
+</aside>
+<main>
+<header><button id="back">&larr;</button><b id="rt"></b><div id="rs"></div><div id="mb"><button class="btn" id="nx">Find next ⏭</button><button class="btn rp" id="rep">Report</button></div></header>
+<div id="msgs"></div><div id="note"></div>
+<form id="f"><button type="button" class="btn" id="cam" style="display:none" title="Send a view-once photo">📷</button><input type="file" id="fi" accept="image/*" hidden><button type="button" class="btn sec" id="ib" title="Random icebreaker">💡</button><input type="text" id="box" maxlength="500" placeholder="Type a message" autocomplete="off"><button class="btn">Send</button></form>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const sb=supabase.createClient("https://tmbxvwneueoudbkjjqin.supabase.co","sb_publishable_0wS3UEEnd7EziuAipNYAXQ_KfnCkglD");
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"room",pick=a=>a[Math.floor(Math.random()*a.length)];
+const iso=ms=>new Date(Date.now()-ms).toISOString(),note=t=>{$("note").textContent=t};
+const CATS={"Everyone":["World Lobby","Random Chat"],"Cities":["Bangalore","Mumbai","Delhi","Hyderabad","Chennai","Kolkata","Pune","Ahmedabad","Dubai","Singapore","London","New York","Toronto","Sydney"],"Workplaces":["IT & Tech","Infosys","Healthcare Workers","Startups"],"Education":["College Students","Study Help","Internships"],"Interests":["Cricket","Food","Music","Jobs & Careers"]};
+const QS=[["Tea","Coffee"],["Early bird","Night owl"],["Cricket","Football"],["Movies","Music"]];
+const POLLS=[["Tea or coffee?",["Tea","Coffee","Both","Neither"]],["Work from home or office?",["Home","Office","Hybrid"]],["Best weekend plan?",["Movie","Trip","Sleep","Gaming"]],["Biscuit with chai?",["Dunk","No dunk"]],["Which is better?",["Biryani","Dosa","Pizza","Burger"]],["Morning person or night owl?",["Morning","Night"]],["Best way to travel?",["Metro","Bike","Car","Walk"]]];
+const TOD=["Best street food you have ever had?","Most useful thing you learned this year?","Which festival do you enjoy the most?","Remote work or office?","Best book or series to recommend?","What would you do with one free week?","Which city feels like home to you?"];
+const ICE=["What is your go-to comfort food?","Which city would you move to tomorrow?","Best movie you watched this year?","Tea or coffee, and why?","What skill do you want to learn in 2027?","Which song is stuck in your head?","What small thing made you happy today?"];
+const A1=["Salty","Sunny","Filter","Spicy","Cosmic","Cheeky","Sleepy"],A2=["Mango","Dosa","Tiger","Coffee","Monsoon","Parrot","Lotus"];
+let uid,nick="",city="",college="",vis=false,loc=null,cur="World Lobby",cp="",ch=null,custom=[],me=null,matched=false,sd=false,mhb=null,mch=null;
+
+function sub(tables,fn,filter){stop();let c=sb.channel("c"+Math.random());[].concat(tables).forEach(t=>{c=c.on("postgres_changes",Object.assign({event:"*",schema:"public",table:t},filter?{filter}:{}),fn)});ch=c.subscribe()}
+function stop(){if(ch){sb.removeChannel(ch);ch=null}}
+function stopS(){if(mch){sb.removeChannel(mch);mch=null}if(mhb){clearInterval(mhb);mhb=null}if(sd&&!matched)sb.from("queue").delete().eq("uid",uid).then(()=>{});sd=false}
+
+function drawRooms(){const h=$("rooms");h.textContent="";const all=Object.assign({},CATS);if(custom.length)all["Your groups"]=custom;
+ Object.keys(all).forEach(c=>{h.appendChild(el("div","cat",c));all[c].forEach(r=>{const b=el("button","room"+(r===cur?" on":""),r);b.onclick=()=>open(r);h.appendChild(b)})})}
+function vw(title,s){stop();stopS();cp="";$("app").className="chat";$("mb").style.display="none";$("f").style.display="none";$("rt").textContent=title;$("rs").textContent=s;note("");const m=$("msgs");m.textContent="";return m}
+function open(r,pid){
+ if(!pid)stopS();stop();$("f").style.display="flex";if(!pid)cur=r;cp="rooms/"+(pid||slug(r));
+ $("cam").style.display=pid?"":"none";$("mb").style.display=pid?"flex":"none";drawRooms();
+ $("rt").textContent=r;$("rs").textContent="Live chat · open to everyone";$("app").className="chat";note("");
+ $("msgs").textContent="";const room=cp;const go=()=>load(room);go();sub("messages",go,"room=eq."+room)}
+async function load(room){const{data}=await sb.from("messages").select("*").eq("room",room).order("created_at",{ascending:false}).limit(100);if(room!==cp)return;
+ const m=$("msgs");m.textContent="";const l=(data||[]).reverse();if(!l.length)m.appendChild(el("div","empty","No messages yet. Say hello 👋"));
+ l.forEach(x=>{const d=el("div","m"+(x.uid===uid?" me":""));d.appendChild(el("small","",x.nick||"Guest"));const t=el("span");
+  if(x.snap||x.snap_seen){if(x.snap&&x.uid!==uid){const b=el("button","btn","📷 View photo (once)");b.onclick=()=>viewSnap(x);t.appendChild(b)}else t.textContent=x.snap?"📷 Photo sent, not opened yet":"📷 Photo opened"}else t.textContent=x.body||"";
+  d.appendChild(t);m.appendChild(d)});m.scrollTop=m.scrollHeight}
+$("f").onsubmit=async e=>{e.preventDefault();const t=$("box").value.trim();if(!t||!cp)return;$("box").value="";
+ if(cp==="rooms/"+slug(cur))sb.from("activity").insert({room:cur,city:city.toLowerCase(),college:college.toLowerCase()}).then(()=>{});
+ const{error}=await sb.from("messages").insert({room:cp,nick,body:t});if(error)note("Couldn’t send. Please try again.")};
+$("ib").onclick=()=>{$("box").value=pick(ICE);$("box").focus()};
+
+/* view-once photos */
+function closeSnap(iv){clearInterval(iv);$("pv").style.display="none";$("pvimg").src=""}
+function viewSnap(x){if(!x.snap)return;const rid=cp+"/"+x.id;sb.from("messages").update({snap:null,snap_seen:true}).eq("id",x.id).then(()=>{});
+ $("pvimg").src=x.snap;$("pv").style.display="flex";let n=8;const tx=()=>{$("pvt").textContent="Closes in "+n+"s. Photo disappears after this."};tx();
+ const iv=setInterval(()=>{n--;tx();if(n<=0)closeSnap(iv)},1000);
+ $("pv").onclick=e=>{if(e.target.id!=="pvr")closeSnap(iv)};$("pvr").onclick=()=>{sb.from("reports").insert({target:rid}).then(()=>{});closeSnap(iv)}}
+$("cam").onclick=()=>{if(!cp)return;note("Photos open once and then disappear. Screenshots can’t be blocked, so only share what you’re comfortable with.");$("fi").click()};
+$("fi").onchange=function(){const f=this.files[0];this.value="";if(!f||!cp)return;const im=new Image(),u=URL.createObjectURL(f),target=cp;
+ im.onload=()=>{const s=Math.min(1,720/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  let q=.6,d=c.toDataURL("image/jpeg",q);while(d.length>150000&&q>.2){q-=.1;d=c.toDataURL("image/jpeg",q)}
+  if(d.length>250000){note("That photo is too large.");return}
+  sb.from("messages").insert({room:target,nick,snap:d}).then(r=>{if(r.error)note("Couldn’t send the photo.")})};
+ im.onerror=()=>note("Couldn’t read that photo.");im.src=u};
+
+/* random match */
+const ok=(a,b)=>(a.w==="Anyone"||a.w===b.g)&&(b.w==="Anyone"||b.w===a.g),agree=(a,b)=>a.a.filter((v,i)=>v===b.a[i]).length;
+function go(rid,p,sc){matched=true;stopS();open(p,rid);$("nx").style.display="";$("rs").textContent="Matched · you agree on "+sc+" of "+QS.length;setTimeout(()=>sb.from("queue").delete().eq("uid",uid).then(()=>{}),3000)}
+async function search(){
+ stopS();matched=false;sd=true;me.n=pick(A1)+" "+pick(A2);stop();cp="";
+ $("app").className="chat";$("mb").style.display="none";$("rt").textContent="Searching…";$("rs").textContent="Looking for someone who fits. Keep this open.";
+ const m=$("msgs");m.textContent="";m.appendChild(el("div","empty","Searching for a match…"));
+ await sb.from("queue").upsert({uid,nick:me.n,gender:me.g,want:me.w,mode:me.m,answers:me.a,room:null,partner:null,score:null,updated_at:new Date().toISOString()});
+ mhb=setInterval(()=>sb.from("queue").update({updated_at:new Date().toISOString()}).eq("uid",uid).then(()=>{}),30000);
+ const check=async()=>{if(matched)return;const{data}=await sb.from("queue").select("*").gt("updated_at",iso(90000));if(matched||!data)return;
+  const mine=data.find(x=>x.uid===uid);if(mine&&mine.room){go(mine.room.replace("rooms/",""),mine.partner,mine.score||0);return}
+  const c=data.filter(x=>x.uid!==uid&&!x.room&&ok(me,{g:x.gender,w:x.want})).map(x=>({id:x.uid,n:x.nick,a:x.answers||[]}));if(!c.length)return;
+  let b=c[0],bs=agree(me,b);c.forEach(x=>{const v=agree(me,x);if((me.m==="same"&&v>bs)||(me.m==="opp"&&v<bs)){b=x;bs=v}});
+  const rid="m-"+[uid,b.id].sort().join("-");matched=true;
+  await sb.from("queue").update({room:rid,partner:me.n,score:bs}).eq("uid",b.id);await sb.from("queue").update({room:rid,partner:b.n,score:bs}).eq("uid",uid);matched=false;go(rid,b.n,bs)};
+ mch=sb.channel("q"+Math.random()).on("postgres_changes",{event:"*",schema:"public",table:"queue"},check).subscribe();check()}
+QS.forEach((q,i)=>{$("qs").appendChild(el("span","fl",q[0]+" or "+q[1]+"?"));const s=el("select");s.id="q"+i;q.forEach((o,j)=>{const p=el("option","",o);p.value=j;s.appendChild(p)});$("qs").appendChild(s)});
+$("fm").onclick=()=>$("mm").style.display="flex";$("mc").onclick=()=>$("mm").style.display="none";
+$("ms").onclick=()=>{me={g:$("mg").value,w:$("mw").value,m:$("mo").value,a:QS.map((q,i)=>+$("q"+i).value)};$("mm").style.display="none";search()};
+$("nx").onclick=()=>{if(me)search()};
+$("rep").onclick=()=>{if(cp)sb.from("reports").insert({target:cp}).then(()=>{});if(me&&$("nx").style.display!=="none")search()};
+
+/* people nearby */
+const hav=(a,b)=>{const r=Math.PI/180,x=(b.la-a.la)*r,y=(b.lo-a.lo)*r,h=Math.sin(x/2)**2+Math.cos(a.la*r)*Math.cos(b.la*r)*Math.sin(y/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const bucket=d=>d<2?"within 2 km":d<5?"within 5 km":d<10?"within 10 km":d<25?"within 25 km":"within 50 km";
+function setP(){if(vis&&(city||loc))sb.from("presence").upsert({uid,nick,city:city.toLowerCase(),college,lat:loc?loc.la:null,lon:loc?loc.lo:null,updated_at:new Date().toISOString()}).then(()=>{})}
+setInterval(setP,240000);
+const dmOpen=(id,n)=>{open("Chat with "+n,"d-"+[uid,id].sort().join("-"));$("nx").style.display="none"};
+function nearby(){const m=vw("People nearby","Active in the last 10 minutes");
+ if(!city&&!loc){const ci=el("input");ci.type="text";ci.placeholder="Your city";ci.style.cssText="width:70%;margin-right:6px";const cb=el("button","btn","Set");cb.onclick=()=>{if(ci.value.trim()){city=ci.value.trim();nearby()}};m.appendChild(ci);m.appendChild(cb)}
+ $("rs").textContent=(loc?"Near you":"Around "+city)+" · approximate area only, never exact location";
+ const tg=el("button","mini",vis?"Hide me":"Show me here");tg.onclick=()=>{vis=!vis;if(vis)setP();else sb.from("presence").delete().eq("uid",uid).then(()=>{});tg.textContent=vis?"Hide me":"Show me here"};m.appendChild(tg);
+ const lb=el("button","mini",loc?"📍 Location on":"📍 Use my location");lb.onclick=()=>{if(!navigator.geolocation){note("Location isn’t supported here.");return}
+  navigator.geolocation.getCurrentPosition(p=>{loc={la:Math.round(p.coords.latitude*100)/100,lo:Math.round(p.coords.longitude*100)/100};vis=true;setP();nearby()},()=>note("Location is blocked or unavailable. Allow it in your browser settings, or use your city."),{timeout:10000})};m.appendChild(lb);setP();
+ const hi=el("div"),box=el("div");hi.style.margin=box.style.margin="12px 0";m.appendChild(hi);m.appendChild(box);
+ const draw=async()=>{const[a,b]=await Promise.all([sb.from("presence").select("*").gt("updated_at",iso(600000)).limit(100),sb.from("dm").select("*").eq("to_uid",uid).order("created_at",{ascending:false}).limit(20)]);
+  box.textContent="";box.appendChild(el("h3","",loc?"People near you":"People in "+city));let n=0;
+  (a.data||[]).forEach(x=>{if(x.uid===uid)return;const dk=(loc&&x.lat!=null)?hav(loc,{la:x.lat,lo:x.lon}):null;if(dk!==null?dk>50:(!city||x.city!==city.toLowerCase()))return;n++;
+   const r=el("div","pc");r.appendChild(el("span","",x.nick+(dk!==null?" · "+bucket(dk):"")+(x.college?" · "+x.college:"")));const bt=el("button","btn","Say hi");
+   bt.onclick=async()=>{await sb.from("dm").upsert({to_uid:x.uid,from_uid:uid,nick});dmOpen(x.uid,x.nick)};r.appendChild(bt);box.appendChild(r)});
+  if(!n)box.appendChild(el("div","empty","No one else is visible right now. Invite a friend!"));
+  hi.textContent="";const d=b.data||[];if(d.length)hi.appendChild(el("h3","","Said hi to you"));
+  d.forEach(x=>{const r=el("div","pc");r.appendChild(el("span","",x.nick));const bt=el("button","btn","Open chat");bt.onclick=()=>dmOpen(x.from_uid,x.nick);r.appendChild(bt);hi.appendChild(r)})};
+ draw();sub(["presence","dm"],draw)}
+
+/* confessions */
+function confess(){const m=vw("Anonymous confessions","No names shown. Be kind, share no personal details.");
+ const ta=el("textarea");ta.maxLength=400;ta.placeholder="Confess something anonymously…";const pb=el("button","btn","Post anonymously");
+ pb.onclick=async()=>{const t=ta.value.trim();if(!t)return;ta.value="";const{error}=await sb.from("confessions").insert({body:t});if(error)note("Couldn’t post.")};
+ const list=el("div");list.style.marginTop="12px";m.appendChild(ta);m.appendChild(pb);m.appendChild(list);const liked={};
+ const draw=async()=>{const{data}=await sb.from("confessions").select("*").order("created_at",{ascending:false}).limit(50);list.textContent="";
+  (data||[]).forEach(x=>{const c=el("div","m");c.style.cssText="max-width:100%;margin-bottom:8px";c.appendChild(el("span","",x.body));const r=el("div");
+   const lk=el("button","mini","❤ "+(x.likes||0));lk.onclick=()=>{if(liked[x.id])return;liked[x.id]=1;sb.from("confessions").update({likes:(x.likes||0)+1}).eq("id",x.id).then(()=>{})};
+   const rp=el("button","mini","Report");rp.onclick=()=>{sb.from("reports").insert({target:"confession/"+x.id}).then(()=>{});rp.textContent="Reported"};r.appendChild(lk);r.appendChild(rp);c.appendChild(r);list.appendChild(c)});
+  if(!(data||[]).length)list.appendChild(el("div","empty","No confessions yet. Be the first."))};
+ draw();sub("confessions",draw)}
+
+/* daily poll */
+function poll(){const now=new Date(),day=now.toISOString().slice(0,10),p=POLLS[now.getDate()%POLLS.length],m=vw("Daily poll",day);
+ m.appendChild(el("h3","",p[0]));const box=el("div");m.appendChild(box);m.appendChild(el("div","sub","Question of the day: "+TOD[now.getDate()%7]+" Discuss it in the World Lobby."));
+ const draw=async()=>{const{data}=await sb.from("votes").select("*").eq("day",day);const d=data||[],cnt=p[1].map(()=>0);let mine=-1;d.forEach(v=>{if(cnt[v.choice]!==undefined)cnt[v.choice]++;if(v.uid===uid)mine=v.choice});
+  const tot=d.length||1;box.textContent="";
+  p[1].forEach((o,i)=>{const b=el("button","opt"),pc=Math.round(cnt[i]*100/tot),f=el("i");f.style.width=(mine>=0?pc:0)+"%";b.appendChild(f);b.appendChild(el("span","",o+(mine>=0?" · "+pc+"%":"")+(mine===i?" ✓":"")));
+   b.onclick=async()=>{await sb.from("votes").upsert({day,uid,choice:i});draw()};box.appendChild(b)});
+  box.appendChild(el("div","sub",d.length+" votes. Results show after you vote."))};
+ draw();sub("votes",draw)}
+
+/* trending */
+function trend(sc){sc=sc||"w";const m=vw("Trending","Most active groups in the last 24 hours"),tabs=el("div");
+ [["c","📍 "+(city||"My city")],["k","🎓 "+(college||"My college")],["w","🌍 Worldwide"]].forEach(t=>{const b=el("button","mini"+(t[0]===sc?" on":""),t[1]);b.onclick=()=>trend(t[0]);tabs.appendChild(b)});
+ m.appendChild(tabs);const list=el("div");list.style.marginTop="10px";m.appendChild(list);
+ const draw=async()=>{const{data}=await sb.from("activity").select("*").gt("created_at",iso(86400000)).limit(1000);const cnt={};
+  (data||[]).forEach(x=>{if(sc==="c"&&(!city||x.city!==city.toLowerCase()))return;if(sc==="k"&&(!college||x.college!==college.toLowerCase()))return;cnt[x.room]=(cnt[x.room]||0)+1});
+  const ks=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]).slice(0,10);list.textContent="";if(!ks.length)list.appendChild(el("div","empty","Nothing trending yet. Start a conversation!"));
+  ks.forEach((k,i)=>{const r=el("button","room",(i+1)+". "+k+" · "+cnt[k]+" messages");r.onclick=()=>open(k);list.appendChild(r)})};
+ draw();sub("activity",draw)}
+
+/* start-up */
+$("e1").onclick=nearby;$("e2").onclick=confess;$("e3").onclick=poll;$("e4").onclick=()=>trend();
+$("sm").onclick=()=>open(pick([].concat(...Object.values(CATS)).concat(custom)));
+$("mk").onclick=()=>{const v=$("newr").value.trim();if(!v)return;if(![].concat(...Object.values(CATS)).concat(custom).includes(v))custom.push(v);$("newr").value="";open(v)};
+$("back").onclick=()=>{stopS();$("app").className=""};
+document.querySelectorAll(".tl").forEach(a=>a.onclick=e=>{e.preventDefault();$("tm").style.display="flex"});$("tc").onclick=()=>$("tm").style.display="none";
+$("tod").textContent="Topic of the day: "+TOD[new Date().getDate()%7];
+$("go").onclick=async()=>{const n=$("nick").value.trim();if(!n||!$("age").checked){$("gerr").textContent="Add a nickname and tick the box to enter.";return}
+ $("go").disabled=true;$("gerr").textContent="";
+ let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error){$("gerr").textContent="Couldn’t sign in. Check that anonymous sign-ins are on in Supabase.";$("go").disabled=false;return}session=r.data.session}
+ uid=session.user.id;nick=n;city=$("city").value.trim();college=$("col").value.trim();vis=$("vis").checked;setP();$("gate").style.display="none";open(cur)};
+drawRooms();$("rt").textContent=cur;
+</script>
+</body>
+</html>
